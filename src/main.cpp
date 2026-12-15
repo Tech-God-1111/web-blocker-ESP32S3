@@ -90,7 +90,7 @@ bool parseQuestion(const uint8_t* p, size_t n, String& host, size_t& end, uint16
   return validDomain(host);
 }
 
-void answerBlocked(const AsyncUDPPacket& req, uint16_t type) {
+void answerBlocked(AsyncUDPPacket& req, uint16_t type) {
   uint8_t out[MAX_DNS_PACKET];
   size_t n = req.length();
   if (n + 28 > sizeof(out)) return;
