@@ -317,20 +317,24 @@ void setup() {
   Serial.println("\n=== Network Guardian / ESP32-S3 ===");
   preferences.begin("guardian", false);
   filteringEnabled = preferences.getBool("enabled", true);
+  const bool hasSavedBlocklist = preferences.isKey("domains");
   loadBlocklist();
 
+  // Seed defaults only on first boot. A user's intentional removals survive reboot.
   const char* defaults[] = {
     "instagram.com", "cdninstagram.com", "snapchat.com", "sc-cdn.net",
     "youtube.com", "youtu.be", "googlevideo.com", "ytimg.com",
     "twitch.tv", "ttvnw.net", "jtvnw.net", "tiktok.com", "tiktokv.com",
     "facebook.com", "reddit.com", "discord.com", "x.com", "twitter.com"
   };
-  for (const char* item : defaults) {
-    String d(item);
-    if (std::find(blocklist.begin(), blocklist.end(), d) == blocklist.end() &&
-        blocklist.size() < MAX_DOMAINS) blocklist.push_back(d);
+  if (!hasSavedBlocklist) {
+    for (const char* item : defaults) {
+      String d(item);
+      if (std::find(blocklist.begin(), blocklist.end(), d) == blocklist.end() &&
+          blocklist.size() < MAX_DOMAINS) blocklist.push_back(d);
+    }
+    persistBlocklist();
   }
-  persistBlocklist();
 
   connectNetwork();
   if (dnsSocket.listen(DNS_PORT)) {
