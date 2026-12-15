@@ -342,7 +342,7 @@ void setup() {
     Serial.println("[DNS] Listening on UDP/53");
   } else Serial.println("[DNS] ERROR: could not bind UDP/53");
 
-  if (upstreamSocket.listen(0)) {
+  if (upstreamSocket.listen(53000)) {
     upstreamSocket.onPacket([](AsyncUDPPacket packet) { onDnsResponse(packet); });
     Serial.println("[DNS] Upstream socket ready");
   } else Serial.println("[DNS] ERROR: upstream socket unavailable");
